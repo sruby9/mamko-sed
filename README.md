@@ -10,7 +10,6 @@ Běží celá v prohlížeči: žádný server, žádné přihlášení. Body se
 Potřebuješ [Node.js](https://nodejs.org) 22 nebo novější.
 
 ```bash
-cd mamko-sed
 npm install
 npm run dev       # vývoj; vypíše i adresu pro mobil na stejné Wi-Fi
 npm test          # testy pravidel, hlášek a ukládání
@@ -36,11 +35,11 @@ Skoro všechno je v jednom souboru: [`src/config.ts`](src/config.ts).
 Po změně spusť `npm test`. Pohlídá, že hlášky nejsou dvakrát, že všechen prach jde vysát,
 že táta neprochází skříní a že se 95 % dá opravdu stihnout.
 
-**Pozor na jména:** repozitář je veřejný. Přezdívky postačí.
+**Pozor na jména:** repozitář je soukromý, ale nasazenou hru i se jmény uvidí každý, kdo má odkaz.
 
 ## Nasazení zdarma
 
-### Nejrychleji: Netlify Drop
+### Jednorázově: Netlify Drop
 
 1. `npm run build`
 2. Otevři <https://app.netlify.com/drop> a přetáhni tam složku `dist`.
@@ -50,7 +49,7 @@ Po změně spusť `npm test`. Pohlídá, že hlášky nejsou dvakrát, že všec
 
 Propoj repozitář na <https://pages.cloudflare.com> a nastav:
 
-- Root directory: `mamko-sed`
+- Production branch: `main`
 - Build command: `npm run build`
 - Output directory: `dist`
 
