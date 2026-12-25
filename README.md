@@ -39,7 +39,7 @@ Po změně spusť `npm test`. Pohlídá, že hlášky nejsou dvakrát, že všec
 
 ## Nasazení zdarma (GitHub Pages)
 
-Hra běží na <https://sruby9.github.io/mamko-sed/>. Každý push do `main` spustí testy, build
+Hra běží na <https://sruby9.github.io/vysavej-s-renou/>. Každý push do `main` spustí testy, build
 a nasazení (`.github/workflows/pages.yml`).
 
 Jednorázové nastavení repozitáře (už je hotové):

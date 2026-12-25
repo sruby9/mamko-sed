@@ -1,4 +1,5 @@
 /** Body na tomto zařízení. Vše v jednom klíči v localStorage. */
+// Původní název hry. Neměnit, jsou pod ním uložené body.
 const KEY = 'mamko-sed';
 
 export interface PlayerStats {
