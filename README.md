@@ -42,11 +42,11 @@ Po změně spusť `npm test`. Pohlídá, že hlášky nejsou dvakrát, že všec
 Hra běží na <https://sruby9.github.io/mamko-sed/>. Každý push do `main` spustí testy, build
 a nasazení (`.github/workflows/pages.yml`).
 
-Jednorázové nastavení repozitáře:
+Jednorázové nastavení repozitáře (už je hotové):
 
 1. **Settings → General → Danger Zone → Change visibility → Public** (Pages jsou zdarma jen pro veřejná repa)
 2. **Settings → Pages → Source: GitHub Actions**
-3. **Actions → Nasazení → Run workflow**
+3. Další push do `main` hru nasadí. Ručně to jde přes **Actions → Nasazení → Run workflow**.
 
 Stránka má `noindex`, takže ji vyhledávače nemají ukazovat. Otevře ji ale každý, kdo má odkaz.
 
