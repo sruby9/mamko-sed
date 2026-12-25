@@ -131,7 +131,7 @@ export function play(app: HTMLElement, room: Room, player: Player, sound: Sound,
     const ready = game.phase === 'play' && game.clean >= RULES.goal;
     el.submit.hidden = !ready;
     el.cleanMeter.hidden = ready;
-    if (ready) setText(el.submit, `${TEXT.submit} ${Math.floor(game.clean)} %`);
+    if (ready) setText(el.submit, `${TEXT.submit} ${Math.floor(game.clean)}\u00a0%`);
   }
 
   function frame(now: number) {
