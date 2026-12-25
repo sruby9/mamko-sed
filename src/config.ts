@@ -15,8 +15,8 @@ export interface Player {
 export const PLAYERS: Player[] = [
   { id: 'syn', name: 'Šruby', color: '#2A9D8F' },
   { id: 'dcera', name: 'Mor', color: '#E4572E' },
-  { id: 'vnouce', name: 'Vnouče', color: '#F2B134' },
-  { id: 'navsteva', name: 'Návštěva', color: '#7B5EA7' },
+  { id: 'vnouce', name: 'Matýsek', color: '#F2B134' },
+  { id: 'navsteva', name: 'Milda', color: '#7B5EA7' },
 ];
 
 // ───────────────────────── PRAVIDLA ─────────────────────────
