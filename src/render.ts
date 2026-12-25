@@ -1,6 +1,6 @@
-import { TEXT } from './config';
-import { drawCouch, drawFurniture, drawMom, drawRoomBase, drawVacuum, drawWall, FONT, INK, box, disc, line, type Ctx } from './draw';
-import { cellX, cellY, CELL, Game, H, W, WALL } from './game';
+import { PLAYERS, RULES, TEXT } from './config';
+import { drawCable, drawCharger, drawCouch, drawDad, drawDebris, drawDog, drawFurniture, drawMom, drawRoomBase, drawSock, drawVacuum, drawWall, FONT, INK, box, disc, line, type Ctx } from './draw';
+import { cellX, cellY, CELL, COLS, DOCK, Game, H, W, WALL } from './game';
 
 const DS = 2; // rozlišení vrstvy prachu
 
@@ -49,9 +49,10 @@ export class Renderer {
   private dc: Ctx;
   private parts: Particle[] = [];
   private t = 0;
+  private goalT = 0;
   private game!: Game;
 
-  constructor(private canvas: HTMLCanvasElement) {
+  constructor(private canvas: HTMLCanvasElement, private color = PLAYERS[0].color) {
     this.c = canvas.getContext('2d')!;
     [this.dust, this.dc] = layer(DS);
   }
@@ -59,6 +60,7 @@ export class Renderer {
   setGame(g: Game) {
     this.game = g;
     this.parts = [];
+    this.goalT = 0;
     this.resize();
     this.dc.clearRect(0, 0, W, H);
     for (let i = 0; i < g.dust.length; i++) if (g.dust[i]) this.dirtyCell(i);
@@ -94,9 +96,14 @@ export class Renderer {
     const c = this.dc;
     c.globalCompositeOperation = 'destination-out';
     c.fillStyle = '#000'; // musí být neprůhledná, jinak zůstává šmouha
-    c.beginPath();
-    c.arc(cellX(i), cellY(i), 5.6, 0, 7);
-    c.fill();
+    // Chomáč přesahuje do sousedů, takže čisté sousedy je třeba setřít taky.
+    const dust = this.game.dust;
+    for (const j of [i, i - 1, i + 1, i - COLS, i + COLS, i - COLS - 1, i - COLS + 1, i + COLS - 1, i + COLS + 1]) {
+      if (dust[j]) continue;
+      c.beginPath();
+      c.arc(cellX(j), cellY(j), 5.6, 0, 7);
+      c.fill();
+    }
     c.globalCompositeOperation = 'source-over';
     if (Math.random() < 0.16) {
       const h = this.game.head;
@@ -140,20 +147,33 @@ export class Renderer {
   draw(dt: number) {
     const { c, game: g } = this;
     this.t += dt;
+    if (this.game.goalReached) this.goalT += dt;
     const t = this.t;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.drawImage(this.floor, 0, 0);
     c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
-    c.drawImage(this.dust, 0, 0, W, H);
+    c.drawImage(this.dust, 0, WALL * DS, W * DS, (H - WALL) * DS, 0, WALL, W, H - WALL);
+    drawCharger(c, DOCK.x, DOCK.y, t, { charging: g.charging, call: g.battery < RULES.batteryLow });
+    drawCable(c, g.room.cable);
+    for (const d of g.debris) drawDebris(c, d);
+    for (const k of g.socks) drawSock(c, k.x, k.y, k.rot);
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.drawImage(this.top, 0, 0);
     c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
 
     this.drawParticles(dt);
     if (g.phase !== 'takeover' && !(g.phase === 'done' && g.mom.t)) {
-      this.drawPlayerVacuum(t);
+      // Kdo je níž na obrazovce, stojí vpředu.
+      const actors: [number, () => void][] = [
+        [g.head.y + 20, () => this.drawPlayerVacuum(t)],
+        [g.dog.y, () => drawDog(c, g.dog.x, g.dog.y, g.dog.dir, g.dog.moving, t)],
+      ];
+      const dad = g.dad;
+      if (dad) actors.push([dad.y, () => drawDad(c, dad.x, dad.y, dad.dir, dad.t, dad.leaving)]);
+      for (const [, fn] of actors.sort((a, b) => a[0] - b[0])) fn();
       drawMom(c, 58, 66, { calm: g.calm, t, pose: 'sit', talking: !!g.bubble && g.bubble.age < 1.4 });
       this.drawBubble(100, 58);
+      this.drawAlerts(t);
     } else {
       const m = g.mom;
       drawVacuum(c, m.x + 34, m.y + 66, 0, m.x + 26, m.y + 8, { on: true, battery: 100, t, color: '#FFD447' });
@@ -167,7 +187,67 @@ export class Renderer {
     const { head } = this.game;
     const tx = Math.max(12, Math.min(W - 12, head.x + 14));
     const ty = Math.min(H - 4, head.y + 58);
-    drawVacuum(this.c, head.x, head.y, head.angle, tx, ty, { on: this.game.motorOn, battery: 100, t });
+    drawVacuum(this.c, head.x, head.y, head.angle, tx, ty, {
+      on: this.game.motorOn && !this.game.flat, battery: this.game.battery, t, color: this.color,
+    });
+    if (this.game.clog) drawSock(this.c, head.x + Math.sin(t * 30) * 2, head.y - 3, 0.4 + Math.sin(t * 20) * 0.15, 1.15);
+  }
+
+  /** Co se zrovna děje a co s tím; nahrazuje návod. */
+  private drawAlerts(t: number) {
+    const { game: g } = this;
+    const { head, dad } = g;
+    if (g.phase !== 'play') return;
+    if (dad?.bubble) {
+      const w = 116;
+      const x = Math.max(6, Math.min(W - w - 6, dad.x - w / 2));
+      const c = this.c;
+      c.font = FONT(13, 700);
+      const lines = wrap(c, dad.bubble.text, w - 14);
+      const h = lines.length * 15 + 8;
+      const y = Math.max(WALL + 2, dad.y - 92 - h);
+      box(c, x, y, w, h, 9, '#fff');
+      c.fillStyle = INK;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      lines.forEach((l, i) => c.fillText(l, x + w / 2, y + 12 + i * 15));
+    }
+    if (dad && !dad.leaving) {
+      if (dad.t < 2.6) this.label(TEXT.boss, W / 2, 176, 21 + Math.sin(t * 10), '#E4572E');
+      else if (!dad.bumps && !dad.bubble) this.label(TEXT.bossHint, dad.x, Math.max(WALL + 14, dad.y - 100), 14, '#E4572E');
+      for (let i = 0; i < RULES.dadBumps; i++)
+        disc(this.c, dad.x - 12 + i * 12, dad.y + 13, 4, i < dad.bumps ? '#fff' : '#E4572E');
+    } else if (dad?.leaving) this.label(TEXT.bossGone, W / 2, 176, 20, '#2A9D8F');
+
+    if (g.clog) {
+      const y = Math.max(WALL + 60, head.y - 48);
+      this.label(TEXT.clogged, head.x, y, 24 + Math.sin(t * 14) * 1.5, '#E4572E');
+      for (let i = 0; i < RULES.sockTaps; i++)
+        disc(this.c, Math.max(50, Math.min(W - 50, head.x)) - (RULES.sockTaps - 1) * 6 + i * 12, y + 30, 4.5, i < g.clog ? '#E4572E' : '#fff');
+    } else if (g.battery < RULES.batteryLow && !g.charging) {
+      this.label(TEXT.chargeHint, DOCK.x - 20, DOCK.y + 32 + Math.sin(t * 8) * 3, 15, '#E4572E');
+      if (g.flat) {
+        // Šipka od hubice k nabíječce.
+        const a = Math.atan2(DOCK.y - head.y, DOCK.x - head.x);
+        const o = 38 + Math.sin(t * 8) * 5;
+        const c = this.c;
+        c.save();
+        c.translate(head.x + Math.cos(a) * o, head.y + Math.sin(a) * o);
+        c.rotate(a);
+        c.beginPath();
+        c.moveTo(16, 0);
+        c.lineTo(-6, -13);
+        c.lineTo(-6, 13);
+        c.closePath();
+        c.fillStyle = '#E4572E';
+        c.fill();
+        c.strokeStyle = '#fff';
+        c.lineWidth = 2.5;
+        c.stroke();
+        c.restore();
+      }
+    }
+    if (g.goalReached && this.goalT < 2.4) this.label(TEXT.goalReached, W / 2, 210, 21, '#2A9D8F');
   }
 
   private drawParticles(dt: number) {

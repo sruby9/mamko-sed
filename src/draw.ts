@@ -468,3 +468,169 @@ export function avatarSvg(p: Player): string {
   ][i % 3];
   return `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="${p.color}"/><circle cx="20" cy="23" r="11.5" fill="${SKIN}" stroke="${INK}" stroke-width="1.6"/><path d="${tufts}" fill="${hair}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16" cy="24" r="1.5" fill="${INK}"/><circle cx="24" cy="24" r="1.5" fill="${INK}"/><path d="M16 28q4 3.5 8 0" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 }
+
+// ───────── překážky ─────────
+export function drawSock(c: Ctx, x: number, y: number, rot: number, s = 1) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+  c.scale(s, s);
+  c.beginPath();
+  c.moveTo(-6, -12);
+  c.lineTo(5, -12);
+  c.lineTo(5, 1);
+  c.quadraticCurveTo(15, 3, 13, 10);
+  c.quadraticCurveTo(4, 13, -4, 9);
+  c.quadraticCurveTo(-7, 6, -6, -12);
+  c.closePath();
+  fs(c, '#FFF');
+  line(c, [-6, -8, 5, -8], '#E4572E', 3);
+  line(c, [-6, -3, 5, -3], '#2A9D8F', 3);
+  disc(c, 11, 7, 3, '#E4572E', false);
+  c.restore();
+}
+
+export function drawCable(c: Ctx, pts: readonly (readonly [number, number])[]) {
+  c.save();
+  c.lineJoin = c.lineCap = 'round';
+  for (const [col, lw, off] of [['rgba(40,20,45,.25)', 6, 3], [INK, 6.5, 0], ['#F4EFE6', 3, 0]] as const) {
+    c.beginPath();
+    c.moveTo(pts[0][0], pts[0][1] + off);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [x, y] = pts[i];
+      const mx = (x + pts[i + 1][0]) / 2;
+      const my = (y + pts[i + 1][1]) / 2;
+      if (i === pts.length - 2) c.quadraticCurveTo(x, y + off, pts[i + 1][0], pts[i + 1][1] + off);
+      else c.quadraticCurveTo(x, y + off, mx, my + off);
+    }
+    c.strokeStyle = col;
+    c.lineWidth = lw;
+    c.stroke();
+  }
+  c.restore();
+}
+
+export function drawCharger(c: Ctx, x: number, y: number, t: number, o: { charging: boolean; call: boolean }) {
+  const pulse = o.call || o.charging ? 0.5 + 0.5 * Math.sin(t * 9) : 0;
+  c.beginPath();
+  c.ellipse(x, y, 27, 15, 0, 0, TAU);
+  c.fillStyle = o.charging ? `rgba(255,212,71,${0.45 + pulse * 0.4})` : `rgba(42,157,143,${0.35 + pulse * 0.4})`;
+  c.fill();
+  c.setLineDash([6, 5]);
+  c.strokeStyle = '#fff';
+  c.lineWidth = 2;
+  c.stroke();
+  c.setLineDash([]);
+  box(c, x - 15, y - 66, 30, 44, 7, '#F4EFE6');
+  c.beginPath();
+  for (const [i, [dx, dy]] of [[3, -60], [-8, -43], [-1, -43], [-3, -28], [8, -47], [1, -47]].entries())
+    i ? c.lineTo(x + dx, y + dy) : c.moveTo(x + dx, y + dy);
+  c.closePath();
+  fs(c, o.charging ? '#FFD447' : o.call && pulse > 0.5 ? '#E4572E' : '#2A9D8F', true, 1.5);
+}
+
+export function drawDog(c: Ctx, x: number, y: number, dir: number, moving: boolean, t: number) {
+  c.save();
+  c.lineJoin = c.lineCap = 'round';
+  shadow(c, x, y + 11, 20, 5);
+  c.translate(x, y);
+  c.scale(dir < 0 ? -1 : 1, 1);
+  const s = moving ? Math.sin(t * 16) * 4 : 0;
+  c.save();
+  c.translate(-15, -5);
+  c.rotate(-0.6 + Math.sin(t * 14) * 0.45);
+  box(c, -11, -3, 13, 6, 3, '#B9773F');
+  c.restore();
+  for (const [lx, k] of [[-11, 1], [-5, -1], [6, -1], [11, 1]]) box(c, lx - 2.5 + s * k * 0.6, 1, 5, 11, 2, '#A5652F');
+  c.beginPath();
+  c.roundRect(-17, -11, 33, 17, 8);
+  fs(c, '#C98B4E');
+  disc(c, -5, -5, 5, '#F4E1C6', false);
+  disc(c, 17, -13, 10, '#C98B4E');
+  disc(c, 24, -10, 5, '#F4E1C6', true, 4);
+  disc(c, 27.5, -12, 2.2, INK, false);
+  disc(c, 19, -15.5, 1.7, INK, false);
+  c.save();
+  c.translate(11, -17);
+  c.rotate(0.3 + s * 0.05);
+  disc(c, 0, 5, 4, '#8A4B2F', true, 8);
+  c.restore();
+  if (Math.sin(t * 2) > 0) box(c, 23, -7, 4, 6, 2, '#E88BA0');
+  c.restore();
+}
+
+/** x, y = střed mezi botami. */
+export function drawDad(c: Ctx, x: number, y: number, dir: number, t: number, leaving: boolean) {
+  c.save();
+  c.lineJoin = c.lineCap = 'round';
+  shadow(c, x, y + 4, 20, 6);
+  c.translate(x, y);
+  const st = Math.sin(t * (leaving ? 24 : 9));
+  c.translate(0, -Math.abs(st) * 2);
+  // boty jako boty
+  for (const k of [-1, 1]) {
+    const up = Math.max(0, st * k) * 6;
+    box(c, k * 8 - 5, -26, 10, 22 - up, 3, '#4E6E8E');
+    c.beginPath();
+    c.roundRect(k * 8 - 8 + dir * 2, -9 - up, 17, 12, 5);
+    fs(c, '#6B3F22');
+    c.fillStyle = '#4a2a16';
+    c.fillRect(k * 8 - 7 + dir * 2, -up, 15, 3);
+  }
+  box(c, -17, -58, 34, 36, 11, '#5C8D5A');
+  line(c, [-13, -46, 13, -46], '#FFF3DC66', 3);
+  line(c, [-13, -36, 13, -36], '#FFF3DC66', 3);
+  // ruka s rohlíkem
+  const bite = Math.sin(t * 5) > 0.3 ? 4 : 0;
+  line(c, [dir * 13, -50, dir * 23, -42, dir * 18, -56 - bite], INK, 9);
+  line(c, [dir * 13, -50, dir * 23, -42, dir * 18, -56 - bite], '#5C8D5A', 5.5);
+  line(c, [-dir * 13, -50, -dir * 20, -40, -dir * 17, -32], INK, 9);
+  line(c, [-dir * 13, -50, -dir * 20, -40, -dir * 17, -32], '#5C8D5A', 5.5);
+  disc(c, 0, -70, 14.5, SKIN);
+  disc(c, -13, -72, 4, '#7d7480', false);
+  disc(c, 13, -72, 4, '#7d7480', false);
+  c.fillStyle = INK;
+  disc(c, -5 + dir * 2, -73, 1.9, INK, false);
+  disc(c, 5 + dir * 2, -73, 1.9, INK, false);
+  c.beginPath();
+  c.moveTo(-9 + dir * 2, -64);
+  c.quadraticCurveTo(-5 + dir * 2, -70, dir * 2, -67);
+  c.quadraticCurveTo(5 + dir * 2, -70, 9 + dir * 2, -64);
+  c.quadraticCurveTo(dir * 2, -62, -9 + dir * 2, -64);
+  fs(c, '#7d7480', true, 1.5);
+  c.save();
+  c.translate(dir * 19, -60 - bite);
+  c.rotate(-dir * 0.7);
+  c.beginPath();
+  c.moveTo(-11, 2);
+  c.quadraticCurveTo(0, -11, 11, 2);
+  c.quadraticCurveTo(0, 5, -11, 2);
+  fs(c, '#E0A04A');
+  line(c, [-4, -3, -2, 2], '#A5652F', 1.5);
+  line(c, [4, -3, 2, 2], '#A5652F', 1.5);
+  c.restore();
+  c.restore();
+}
+
+export function drawDebris(c: Ctx, d: { kind: string; x: number; y: number; rot: number }) {
+  c.save();
+  c.translate(d.x, d.y);
+  c.rotate(d.rot);
+  if (d.kind === 'crumb') {
+    box(c, -4, -3, 8, 6, 2, '#E0A04A');
+    disc(c, 6, 4, 1.8, '#C07F2E', false);
+    disc(c, -6, 5, 1.4, '#C07F2E', false);
+  } else {
+    c.lineCap = 'round';
+    for (const [lw, col] of [[4, INK], [2, '#E8B475']] as const) {
+      c.lineWidth = lw;
+      c.strokeStyle = col;
+      for (let i = 0; i < 3; i++) {
+        c.beginPath();
+        c.arc(i * 3 - 3, (i % 2) * 3 - 2, 5, i * 2, i * 2 + 2.4);
+        c.stroke();
+      }
+    }
+  }
+  c.restore();
+}

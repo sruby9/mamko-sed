@@ -49,13 +49,16 @@ export const SCORING = {
   realVacuuming: 1000, // opravdové vysávání = 10× perfektní kolo
 };
 
-/** Od jaké čistoty (a klidu) je kolik hvězd. Pět je schválně vzácných. */
+/**
+ * Od jaké čistoty, klidu a časové rezervy (s) je kolik hvězd.
+ * Pět je schválně vzácných: skoro dokonale uklidit a stihnout to s předstihem.
+ */
 export const STARS = [
-  { stars: 5, clean: 99, calm: 90 },
-  { stars: 4, clean: 95, calm: 0 },
-  { stars: 3, clean: 85, calm: 0 },
-  { stars: 2, clean: 65, calm: 0 },
-  { stars: 1, clean: 0, calm: 0 },
+  { stars: 5, clean: 99, calm: 90, left: 10 },
+  { stars: 4, clean: 95, calm: 0, left: 0 },
+  { stars: 3, clean: 85, calm: 0, left: 0 },
+  { stars: 2, clean: 65, calm: 0, left: 0 },
+  { stars: 1, clean: 0, calm: 0, left: 0 },
 ];
 
 // ───────────────────────── MÍSTNOSTI ─────────────────────────
@@ -74,8 +77,6 @@ export type Point = [number, number];
 export interface Room {
   id: string;
   name: string;
-  /** 4. pád do vět typu „vysát …“ */
-  accusative: string;
   floor: 'parkety' | 'dlazba' | 'koberec' | 'chodbovka';
   wall: string;
   rug?: { x: number; y: number; w: number; h: number; color: string };
@@ -94,7 +95,6 @@ export const ROOMS: Room[] = [
   {
     id: 'obyvak',
     name: 'Obývák',
-    accusative: 'obývák',
     floor: 'parkety',
     wall: '#8CC5B4',
     rug: { x: 78, y: 236, w: 204, h: 196, color: '#E4572E' },
@@ -111,6 +111,61 @@ export const ROOMS: Room[] = [
     dogHairEvery: 1.1,
     dadAt: [25],
     dadPath: [[285, 625], [285, 500], [90, 480], [80, 210], [250, 190], [292, 400], [285, 625]],
+  },
+  {
+    id: 'kuchyn',
+    name: 'Kuchyň',
+    floor: 'dlazba',
+    wall: '#F0B96B',
+    furniture: [
+      { kind: 'linka', x: 0, y: 196, w: 50, h: 262 },
+      { kind: 'lednice', x: 0, y: 458, w: 56, h: 56 },
+      { kind: 'jidelnistul', x: 150, y: 290, w: 112, h: 100 },
+      { kind: 'zidle', x: 180, y: 278, r: 14 },
+      { kind: 'zidle', x: 232, y: 278, r: 14 },
+      { kind: 'zidle', x: 180, y: 402, r: 14 },
+      { kind: 'zidle', x: 232, y: 402, r: 14 },
+      { kind: 'kos', x: 340, y: 580, r: 18 },
+    ],
+    socks: 1,
+    cable: [[360, 446], [318, 470], [250, 458], [196, 500], [120, 486]],
+    dogHairEvery: 1.1,
+    dadAt: [20],
+    dadPath: [[230, 625], [250, 520], [100, 470], [100, 200], [310, 210], [312, 430], [230, 625]],
+  },
+  {
+    id: 'loznice',
+    name: 'Ložnice',
+    floor: 'koberec',
+    wall: '#9FB4DE',
+    furniture: [
+      { kind: 'postel', x: 192, y: 244, w: 168, h: 160 },
+      { kind: 'nocnistolek', x: 324, y: 404, w: 36, h: 36 },
+      { kind: 'skrin', x: 0, y: 300, w: 46, h: 160 },
+      { kind: 'puf', x: 120, y: 530, r: 22 },
+    ],
+    socks: 4,
+    cable: [[342, 440], [300, 462], [240, 448], [196, 480], [150, 440]],
+    dogHairEvery: 1.3,
+    dadAt: [28],
+    dadPath: [[290, 625], [280, 500], [120, 470], [110, 200], [280, 180], [140, 260], [120, 430], [290, 625]],
+  },
+  {
+    id: 'chodba',
+    name: 'Chodba',
+    floor: 'chodbovka',
+    wall: '#D98C7A',
+    furniture: [
+      { kind: 'schody', x: 0, y: 240, w: 96, h: 360 },
+      { kind: 'botnik', x: 314, y: 200, w: 46, h: 124 },
+      { kind: 'destnik', x: 338, y: 350, r: 15 },
+      { kind: 'lavice', x: 314, y: 440, w: 46, h: 110 },
+    ],
+    socks: 2,
+    cable: [[96, 330], [140, 352], [200, 330], [260, 372], [360, 392]],
+    dogHairEvery: 0.9,
+    dadAt: [14, 38], // chodbou se chodí, takže dvakrát
+    dadPath: [[205, 625], [220, 470], [140, 330], [220, 190], [270, 400], [205, 625]],
   },
 ];
 
@@ -219,7 +274,10 @@ export const DAD_LINES = {
 /** Verdikt po inspekci bílou rukavicí, podle hvězd. */
 export const VERDICTS: Record<number, string[]> = {
   5: ['Rukavice je bílá. Já… já nemám slov.', 'Čisto. Zapište si datum.'],
-  4: ['Velmi pěkné. Ten jeden roh si nechám pro sebe.', 'Na tohle bych pozvala i sousedku.'],
+  4: [
+    'Krásné! Pátou dám, až to stihneš o 10 vteřin dřív.',
+    'Skoro dokonalé. Pátá hvězda je za čisto s předstihem.',
+  ],
   3: ['Snaha byla. Prach taky.', 'Na návštěvu dobrý. Na tetu ne.'],
   2: ['Rukavice byla bílá. Byla.', 'Uprostřed krásné. A kolem?'],
   1: ['To prostě někdo přerovnal prach.', 'Příště to zkus i se zapnutým vysavačem.'],
@@ -243,7 +301,8 @@ export const TEXT = {
   chargeHint: 'Dobij mě!',
   clogged: 'Ucpáno! Ťukej!',
   boss: 'Pozor, táta v botách!',
-  bossHint: 'Drcni do něj vysavačem',
+  bossHint: 'Drcni do něj vysavačem!',
+  bossGone: 'Táta vyhnán!',
   goalReached: '95 %! Teď to udržet',
   submit: 'Mami, hotovo!',
   paused: 'Pauza',
@@ -260,7 +319,51 @@ export const TEXT = {
   home: 'Domů',
   share: 'Pochlubit se',
   copied: 'Zkopírováno. Vlož to do rodinného chatu.',
+  leaderboard: 'Žebříček',
+  week: 'Týden',
+  total: 'Celkem',
+  bestRound: 'nejlepší kolo',
+  realCount: 'doopravdy',
+  goldenTitle: 'Zlatá hubice',
+  goldenNow: 'tento týden vede',
+  goldenEmpty: 'Zatím bez majitele. Stačí vysát jednu místnost.',
+  goldenLast: 'Minulý týden:',
+  onDevice: 'Body se počítají na tomto zařízení. Nový týden začíná v pondělí.',
+  realButton: 'Vysál/a jsem doopravdy',
+  realTitle: 'Opravdové vysávání',
+  realIntro: 'Skutečný vysavač, skutečný prach. A desetkrát víc bodů než za perfektní kolo.',
+  realWhere: 'Co je vysáto?',
+  pledge: 'Čestné mamčino',
+  pledgeText: 'Vysáto i v rozích a pod gaučem.',
+  confirm: 'Připsat body',
+  back: 'Zpátky',
   soundOn: 'Zapnout zvuk',
   soundOff: 'Vypnout zvuk',
   rotate: 'Otoč mobil na výšku. Mamka je taky na výšku.',
+};
+
+/** 1 bod, 2 body, 5 bodů */
+export const pointsWord = (n: number) => (n === 1 ? 'bod' : n >= 2 && n <= 4 ? 'body' : 'bodů');
+
+/** Co mamka řekne na opravdové vysávání. */
+export const REAL_PRAISE = [
+  'Doopravdy? Já si asi sednu. Aha, už sedím.',
+  'Tohle je hezčí než kytka.',
+  'Slyšela jsem to až sem. Krásná hudba.',
+  'A já dopila kafe teplé. Děkuju.',
+];
+
+// ───────────────────────── SDÍLENÍ ─────────────────────────
+// Zástupky: {jmeno} {mistnost} {cisto} {hvezdy} {body} {verdikt}
+export const SHARE = {
+  round: [
+    '{jmeno} dnes vysává za mamku. {mistnost}: {cisto} % čisto, {hvezdy}\nMamka: „{verdikt}“',
+    'Hlášení z baráku: {mistnost} na {cisto} %, {hvezdy} a {body} pro hráče {jmeno}.\nMamka: „{verdikt}“ Kdo dá víc?',
+  ],
+  fail: [
+    '{mistnost}: {cisto} % a mamka vstala z gauče. {jmeno} se moc omlouvá.\nMamka: „Ukaž, já to udělám sama.“',
+  ],
+  real: [
+    'POZOR, TOHLE NENÍ HRA. {jmeno} má DOOPRAVDY vysáto: {mistnost}. Čestné mamčino! +{body}\nMamka: „{verdikt}“',
+  ],
 };

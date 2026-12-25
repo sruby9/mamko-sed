@@ -9,7 +9,7 @@ export interface RoundResult {
 
 export function starsFor(r: RoundResult): number {
   if (r.failed) return 1;
-  return STARS.find((s) => r.clean >= s.clean && r.calm >= s.calm)?.stars ?? 1;
+  return STARS.find((s) => r.clean >= s.clean && r.calm >= s.calm && r.secondsLeft >= s.left)?.stars ?? 1;
 }
 
 export function pointsFor(r: RoundResult): number {
