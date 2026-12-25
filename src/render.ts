@@ -1,5 +1,5 @@
-import { PLAYERS, RULES, TEXT } from './config';
-import { drawCable, drawCharger, drawCouch, drawDad, drawDebris, drawDog, drawFurniture, drawMom, drawRoomBase, drawSock, drawVacuum, drawWall, FONT, INK, box, disc, line, type Ctx } from './draw';
+import { KID_LINE, PLAYERS, RULES, TEXT } from './config';
+import { drawCable, drawCharger, drawCouch, drawDad, drawDebris, drawDog, drawFurniture, drawKid, drawMom, drawRoomBase, drawSock, drawVacuum, drawWall, FONT, INK, box, disc, line, type Ctx } from './draw';
 import { cellX, cellY, CELL, COLS, DOCK, Game, H, W, WALL } from './game';
 
 const DS = 2; // rozlišení vrstvy prachu
@@ -168,12 +168,20 @@ export class Renderer {
         [g.head.y + 20, () => this.drawPlayerVacuum(t)],
         [g.dog.y, () => drawDog(c, g.dog.x, g.dog.y, g.dog.dir, g.dog.moving, t)],
       ];
+      const kid = g.kid;
+      if (kid) actors.push([kid.y, () => drawKid(c, kid.x, kid.y, kid.state, kid.t)]);
       const dad = g.dad;
       if (dad) actors.push([dad.y, () => drawDad(c, dad.x, dad.y, dad.dir, dad.t, dad.leaving)]);
       for (const [, fn] of actors.sort((a, b) => a[0] - b[0])) fn();
       drawMom(c, 58, 66, { calm: g.calm, t, pose: 'sit', talking: !!g.bubble && g.bubble.age < 1.4 });
       this.drawBubble(100, 58);
       this.drawAlerts(t);
+      if (kid?.state === 'point') {
+        const r = Math.max(0, 1 - kid.t / 1.35);
+        const jit = Math.sin(t * 75) * 3 * r;
+        const pop = Math.min(1, kid.t / 0.12);
+        this.label(KID_LINE, kid.x - 20 + jit, kid.y - 118, 38 * pop + 1, '#E4572E');
+      }
     } else {
       const m = g.mom;
       drawVacuum(c, m.x + 34, m.y + 66, 0, m.x + 26, m.y + 8, { on: true, battery: 100, t, color: '#FFD447' });

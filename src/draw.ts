@@ -634,3 +634,73 @@ export function drawDebris(c: Ctx, d: { kind: string; x: number; y: number; rot:
   }
   c.restore();
 }
+
+/** Matýsek. x, y = nožičky. Ručičkou ukazuje na bordel. */
+export function drawKid(c: Ctx, x: number, y: number, state: 'in' | 'point' | 'out', t: number) {
+  c.save();
+  c.lineJoin = c.lineCap = 'round';
+  shadow(c, x, y + 3, 15, 5);
+  c.translate(x, y);
+  const walk = state === 'point' ? 0 : Math.sin(t * 13);
+  c.rotate(walk * 0.09);
+  // nožičky
+  for (const k of [-1, 1]) {
+    const up = Math.max(0, walk * k) * 4;
+    box(c, k * 6 - 4.5, -13, 9, 12 - up, 4, '#B98A5E');
+    disc(c, k * 6 - 1, -1 - up, 6, '#FFF', true, 3.8);
+  }
+  const sleeve = (p: number[], hx: number, hy: number) => {
+    line(c, p, INK, 11);
+    line(c, p, '#FBEBD0', 7.5);
+    disc(c, hx, hy, 4.2, SKIN);
+  };
+  // levá ruka volně (při chůzi balancuje)
+  if (state === 'point') sleeve([9, -29, 16, -21], 18, -17);
+  else sleeve([9, -29, 19, -33 + walk * 3], 23, -35 + walk * 3);
+  // triko s medvídky
+  box(c, -13, -35, 26, 25, 10, '#FBEBD0');
+  for (const [bx, by] of [[-5, -25], [6, -18]]) {
+    disc(c, bx - 2.4, by - 2.4, 1.5, '#B07A4E', false);
+    disc(c, bx + 2.4, by - 2.4, 1.5, '#B07A4E', false);
+    disc(c, bx, by, 3, '#B07A4E', false);
+  }
+  // hlava
+  disc(c, -17, -49, 3.6, SKIN);
+  disc(c, 17, -49, 3.6, SKIN);
+  disc(c, 0, -52, 18, SKIN, true, 17);
+  c.beginPath();
+  c.moveTo(-16.5, -56);
+  c.quadraticCurveTo(-14, -69, 0, -69);
+  c.quadraticCurveTo(14, -69, 16.5, -56);
+  c.quadraticCurveTo(8, -63, 0, -62);
+  c.quadraticCurveTo(-8, -63, -16.5, -56);
+  fs(c, '#F3D58E', true, 1.6);
+  line(c, [-1, -69, -4, -74], '#D9B25F', 2);
+  line(c, [2, -69, 4, -75], '#D9B25F', 2);
+  const look = state === 'point' ? -2 : 0;
+  disc(c, -6 + look, -51, 2.3, INK, false);
+  disc(c, 6 + look, -51, 2.3, INK, false);
+  disc(c, -6.7 + look, -51.8, 0.8, '#fff', false);
+  disc(c, 5.3 + look, -51.8, 0.8, '#fff', false);
+  disc(c, -11, -45.5, 3.4, 'rgba(228,87,46,.35)', false);
+  disc(c, 11, -45.5, 3.4, 'rgba(228,87,46,.35)', false);
+  c.beginPath();
+  if (state === 'point' && t < 1.35) {
+    c.ellipse(look, -43, 4, 3 + Math.sin(t * 60) * 0.8, 0, 0, TAU);
+    fs(c, '#A23E2A', true, 1.6);
+  } else {
+    c.arc(look, -46, 4.5, 0.3, Math.PI - 0.3);
+    fs(c, null, true, 1.8);
+  }
+  // pravá ruka: ukazováček k bordelu
+  if (state === 'point') {
+    const out = Math.min(1, t / 0.18);
+    const wag = Math.sin(t * 14) * 2;
+    const hx = -12 - 21 * out;
+    const hy = -27 - 9 * out + wag;
+    line(c, [hx, hy, hx - 9 * out, hy - 3 * out], INK, 6);
+    sleeve([-9, -29, hx + 3, hy + 1], hx, hy);
+    line(c, [hx - 1, hy, hx - 9 * out, hy - 3 * out], SKIN, 3);
+  } else sleeve([-9, -29, -19, -33 - walk * 3], -23, -35 - walk * 3);
+  c.restore();
+}

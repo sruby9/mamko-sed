@@ -177,6 +177,9 @@ export const QUIPS = {
     'Já dneska jen sedím. Prý.',
     'Tak ukaž, co umíš.',
     'Sedím. Zatím.',
+    'Slyšeli jste. Je tu bordel.',
+    'Matýsek to vidí. A je mu sotva po kolena.',
+    'Po kom má ten postřeh? Po mně.',
   ],
   general: [
     'Já nic neříkám.',
@@ -264,6 +267,9 @@ export const QUIPS = {
 export type Situation = keyof typeof QUIPS;
 
 export const TAKEOVER_LINE = 'Ukaž, já to udělám sama.';
+
+/** Matýsek na začátku kola ukáže na bordel a řekne si své. */
+export const KID_LINE = 'Trrrž!';
 
 /** Tátovy hlášky (bublina u táty). */
 export const DAD_LINES = {

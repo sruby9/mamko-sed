@@ -43,6 +43,22 @@ describe('pravidla', () => {
     const { g } = playRound(room, 2, { react: 0.1, bumpDad: true });
     expect(g.time).toBeCloseTo(60, 1);
   });
+  it('Matýsek na začátku ukáže, udělá trrrž a čas do té doby neběží', () => {
+    const ev: string[] = [];
+    const g = new Game(room, { event: (e) => ev.push(e) }, lcg(1));
+    for (let i = 0; i < 60 * 8; i++) g.step(1 / 60);
+    expect(ev).toEqual(['trrrz']);
+    expect(g.phase).toBe('ready');
+    expect(g.kid).toBe(null);
+    expect(g.time).toBe(0);
+    g.press(180, 480);
+    expect(g.phase).toBe('play');
+    // Netrpělivý hráč úvod přeskočí dotykem.
+    const h = new Game(room, {}, lcg(1));
+    h.press(180, 480);
+    expect(h.phase).toBe('play');
+    expect(h.kid?.state).toBe('out');
+  });
   it('ponožka ucpe a vyťuká se', () => {
     const g = new Game(room, {}, lcg(1));
     const s = g.socks[0];

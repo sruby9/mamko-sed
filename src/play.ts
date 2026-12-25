@@ -81,6 +81,7 @@ export function play(app: HTMLElement, room: Room, player: Player, sound: Sound,
 
   function onEvent(e: GameEvent) {
     const sounds: Partial<Record<GameEvent, () => void>> = {
+      trrrz: () => sound.trrrz(),
       goal: () => sound.fanfare(),
       takeover: () => sound.sad(),
       sock: () => sound.sock(),
@@ -180,6 +181,8 @@ export function play(app: HTMLElement, room: Room, player: Player, sound: Sound,
   stage.addEventListener('pointerdown', (e) => {
     if (paused || (e.target as HTMLElement).closest('button')) return;
     sound.unlock();
+    // Doznívající ťuknutí na „Jdu vysávat“ nemá Matýska hned přeskočit.
+    if (game.phase === 'intro' && game.kid?.state === 'in' && game.kid.t < 0.5) return;
     pointer = e.pointerId;
     const p = world(e);
     game.press(p.x, p.y);

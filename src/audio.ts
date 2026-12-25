@@ -116,6 +116,71 @@ export class Sound {
     this.lastClink = now;
     this.tone(1700 + Math.random() * 2300, strong ? 0.12 : 0.05, { vol: strong ? 0.16 : 0.05 });
   }
+  /** Matýskovo „trrrž“: tvrdé t, kmitající r a dlouhé znělé ž. */
+  trrrz() {
+    if (!this.ctx || this.muted) return;
+    const c = this.ctx;
+    const t = c.currentTime + 0.02;
+    const rEnd = t + 0.72;
+    const end = t + 1.35;
+
+    // t
+    this.burst(4200, 0.05, 0.9);
+
+    // hlas: dětsky vysoká pila přes dva formanty
+    const voice = c.createOscillator();
+    voice.type = 'sawtooth';
+    voice.frequency.setValueAtTime(300, t);
+    voice.frequency.linearRampToValueAtTime(375, t + 0.35);
+    voice.frequency.linearRampToValueAtTime(290, end);
+    const out = c.createGain();
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.exponentialRampToValueAtTime(0.9, t + 0.05);
+    out.gain.setValueAtTime(0.9, rEnd);
+    out.gain.linearRampToValueAtTime(0.35, rEnd + 0.08);
+    out.gain.setValueAtTime(0.35, end - 0.15);
+    out.gain.linearRampToValueAtTime(0.0001, end);
+    // r: jazyk kmitne asi 24× za vteřinu
+    const roll = c.createGain();
+    roll.gain.setValueAtTime(1, t);
+    for (let x = t + 0.04; x < rEnd; x += 0.042) {
+      roll.gain.setTargetAtTime(0.06, x, 0.004);
+      roll.gain.setTargetAtTime(1, x + 0.017, 0.005);
+    }
+    for (const [f, q, g] of [[560, 4, 1], [1500, 6, 0.7], [2600, 8, 0.3]]) {
+      const bp = c.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = f;
+      bp.Q.value = q;
+      const a = c.createGain();
+      a.gain.value = g;
+      voice.connect(bp).connect(a).connect(roll);
+    }
+    roll.connect(out).connect(this.master);
+    voice.start(t);
+    voice.stop(end);
+
+    // ž: šum, který bzučí v rytmu hlasu
+    const n = c.createBufferSource();
+    n.buffer = this.noise;
+    const nf = c.createBiquadFilter();
+    nf.type = 'bandpass';
+    nf.frequency.value = 3000;
+    nf.Q.value = 1.4;
+    const ng = c.createGain();
+    ng.gain.setValueAtTime(0.0001, rEnd - 0.06);
+    ng.gain.linearRampToValueAtTime(0.75, rEnd + 0.08);
+    ng.gain.setValueAtTime(0.75, end - 0.18);
+    ng.gain.linearRampToValueAtTime(0.0001, end);
+    const buzz = c.createGain();
+    buzz.gain.value = 0.6;
+    const depth = c.createGain();
+    depth.gain.value = 0.4;
+    voice.connect(depth).connect(buzz.gain);
+    n.connect(nf).connect(buzz).connect(ng).connect(this.master);
+    n.start(t);
+    n.stop(end);
+  }
   sock() {
     this.tone(500, 0.35, { type: 'square', vol: 0.1, to: 120 });
   }

@@ -16,7 +16,7 @@ export const COUCH: Furniture = { kind: 'gauc', x: 0, y: WALL, w: 118, h: 64 };
 export const DOCK = { x: 330, y: WALL + 14, r: 36 };
 
 export type GameEvent =
-  | 'start' | 'goal' | 'takeover' | 'end'
+  | 'trrrz' | 'start' | 'goal' | 'takeover' | 'end'
   | 'sock' | 'tap' | 'unclog' | 'low' | 'empty' | 'charged'
   | 'pickup' | 'bark' | 'dadEnter' | 'dadStep' | 'dadBump' | 'dadLeave';
 
@@ -43,6 +43,13 @@ export interface Sock {
   y: number;
   rot: number;
 }
+/** Matýsek: přijde, ukáže na bordel a zase odcupitá. */
+export interface Kid {
+  x: number;
+  y: number;
+  t: number;
+  state: 'in' | 'point' | 'out';
+}
 export interface Dad {
   x: number;
   y: number;
@@ -64,7 +71,7 @@ export const cellY = (i: number) => WALL + Math.floor(i / COLS) * CELL + CELL / 
 
 /** Čistá herní logika bez vykreslování, ať jde testovat i bez prohlížeče. */
 export class Game {
-  phase: 'ready' | 'play' | 'takeover' | 'done' = 'ready';
+  phase: 'intro' | 'ready' | 'play' | 'takeover' | 'done' = 'intro';
   time = 0;
   dust = new Uint8Array(COLS * ROWS);
   total = 0;
@@ -86,6 +93,7 @@ export class Game {
   debris: Debris[] = [];
   dog = { x: 250, y: 160, tx: 250, ty: 160, dir: -1, moving: false, wait: 1, hairIn: 1, barkCd: 0 };
   dad: Dad | null = null;
+  kid: Kid | null;
   mom = { x: 58, y: 100, t: 0 };
   /** Kolik políček zmizelo v posledním kroku (pro zvuk a částice). */
   sucked = 0;
@@ -113,7 +121,7 @@ export class Game {
     this.floor = this.dust.slice();
     this.dadQueue = [...room.dadAt];
     this.placeSocks();
-    this.say('start');
+    this.kid = { x: room.dadPath[0][0], y: H + 25, t: 0, state: 'in' };
   }
 
   get clean(): number {
@@ -143,7 +151,9 @@ export class Game {
       this.clog--;
       this.hooks.event?.(this.clog ? 'tap' : 'unclog');
     }
-    if (this.phase === 'ready') {
+    if (this.phase === 'intro' || this.phase === 'ready') {
+      // Dotek úvod přeskočí; Matýsek odcupitá už za jízdy.
+      if (this.phase === 'intro') this.kidLeaves();
       this.phase = 'play';
       this.hooks.event?.('start');
     }
@@ -168,6 +178,7 @@ export class Game {
       if (this.bubble.age > 4 && this.phase !== 'takeover') this.bubble = null;
     }
     this.sucked = 0;
+    this.stepKid(dt);
     if (this.phase === 'takeover') return this.stepTakeover(dt);
     if (this.phase !== 'play') return;
 
@@ -334,6 +345,37 @@ export class Game {
       d.hairIn = this.room.dogHairEvery * (0.7 + this.rng() * 0.6);
       this.drop('hair', d.x - d.dir * 10, d.y + 8, RULES.hairWeight);
     }
+  }
+
+  // ── Matýsek (úvod) ──
+  private stepKid(dt: number) {
+    const k = this.kid;
+    if (!k) return;
+    k.t += dt;
+    if (k.state === 'in') {
+      k.y -= 62 * dt;
+      if (k.y <= H - 62) {
+        k.state = 'point';
+        k.t = 0;
+        this.hooks.event?.('trrrz');
+      }
+    } else if (k.state === 'point') {
+      if (k.t > 1.8) {
+        this.kidLeaves();
+        this.phase = 'ready';
+      }
+    } else {
+      k.y += 85 * dt;
+      if (k.y > H + 60) this.kid = null;
+    }
+  }
+
+  private kidLeaves() {
+    if (this.kid) {
+      this.kid.state = 'out';
+      this.kid.t = 0;
+    }
+    this.say('start');
   }
 
   // ── táta (boss) ──
