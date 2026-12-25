@@ -3,7 +3,7 @@
  * Po úpravě stačí `npm run build` a nasadit.
  */
 
-export const TITLE = 'Mamko, seď!';
+export const TITLE = 'Vysávej s Renou';
 
 // ───────────────────────── HRÁČI ─────────────────────────
 // `id` neměň, jsou pod ním uložené body. `name` a `color` klidně přepiš.
@@ -13,8 +13,8 @@ export interface Player {
   color: string;
 }
 export const PLAYERS: Player[] = [
-  { id: 'syn', name: 'Syn', color: '#2A9D8F' },
-  { id: 'dcera', name: 'Dcera', color: '#E4572E' },
+  { id: 'syn', name: 'Šruby', color: '#2A9D8F' },
+  { id: 'dcera', name: 'Mor', color: '#E4572E' },
   { id: 'vnouce', name: 'Vnouče', color: '#F2B134' },
   { id: 'navsteva', name: 'Návštěva', color: '#7B5EA7' },
 ];
@@ -253,7 +253,7 @@ export const QUIPS = {
     'Třicet let mu říkám: zouvat.',
   ],
   dadGone: [
-    'Táta je pryč. Drobky zůstaly.',
+    'Happy je pryč. Drobky zůstaly.',
     'Vidíš, takhle se na něj musí.',
   ],
   hurry: [
@@ -295,25 +295,25 @@ export const TEXT = {
   play: 'Jdu vysávat',
   time: 'Čas',
   clean: 'Čisto',
-  calm: 'Mamčin klid',
+  calm: 'Renin klid',
   battery: 'Baterie',
   dragHint: 'Táhni prstem a vysávej',
   chargeHint: 'Dobij mě!',
   clogged: 'Ucpáno! Ťukej!',
-  boss: 'Pozor, táta v botách!',
+  boss: 'Pozor, Happy v botách!',
   bossHint: 'Drcni do něj vysavačem!',
-  bossGone: 'Táta vyhnán!',
+  bossGone: 'Happy vyhnán!',
   goalReached: '95 %! Teď to udržet',
   submit: 'Mami, hotovo!',
   paused: 'Pauza',
-  pausedText: 'Mamka zatím usrkává kafe.',
+  pausedText: 'Rena zatím usrkává kafe.',
   resume: 'Pokračovat',
   giveUp: 'Zpátky domů',
   inspection: 'Inspekce bílou rukavicí',
-  failTitle: 'Mamka vstala',
+  failTitle: 'Rena vstala',
   points: 'bodů',
   cleanResult: 'čisté podlahy',
-  calmResult: 'mamčin klid',
+  calmResult: 'Renin klid',
   newBest: 'Osobní rekord!',
   again: 'Ještě jednou',
   home: 'Domů',
@@ -339,7 +339,7 @@ export const TEXT = {
   back: 'Zpátky',
   soundOn: 'Zapnout zvuk',
   soundOff: 'Vypnout zvuk',
-  rotate: 'Otoč mobil na výšku. Mamka je taky na výšku.',
+  rotate: 'Otoč mobil na výšku. Rena je taky na výšku.',
 };
 
 /** 1 bod, 2 body, 5 bodů */
@@ -357,13 +357,13 @@ export const REAL_PRAISE = [
 // Zástupky: {jmeno} {mistnost} {cisto} {hvezdy} {body} {verdikt}
 export const SHARE = {
   round: [
-    '{jmeno} dnes vysává za mamku. {mistnost}: {cisto} % čisto, {hvezdy}\nMamka: „{verdikt}“',
-    'Hlášení z baráku: {mistnost} na {cisto} %, {hvezdy} a {body} pro hráče {jmeno}.\nMamka: „{verdikt}“ Kdo dá víc?',
+    '{jmeno} dnes vysává za Renu. {mistnost}: {cisto} % čisto, {hvezdy}\nRena: „{verdikt}“',
+    'Hlášení z baráku: {mistnost} na {cisto} %, {hvezdy} a {body} pro hráče {jmeno}.\nRena: „{verdikt}“ Kdo dá víc?',
   ],
   fail: [
-    '{mistnost}: {cisto} % a mamka vstala z gauče. {jmeno} se moc omlouvá.\nMamka: „Ukaž, já to udělám sama.“',
+    '{mistnost}: {cisto} % a Rena vstala z gauče. {jmeno} se moc omlouvá.\nRena: „Ukaž, já to udělám sama.“',
   ],
   real: [
-    'POZOR, TOHLE NENÍ HRA. {jmeno} má DOOPRAVDY vysáto: {mistnost}. Čestné mamčino! +{body}\nMamka: „{verdikt}“',
+    'POZOR, TOHLE NENÍ HRA. {jmeno} má DOOPRAVDY vysáto: {mistnost}. Čestné mamčino! +{body}\nRena: „{verdikt}“',
   ],
 };

@@ -1,6 +1,6 @@
-# Mamko, seď!
+# Vysávej s Renou
 
-Rodinná mobilní hra. Mamka pořád vysává barák, tak dneska vysáváme my. Ona sedí na gauči,
+Rodinná mobilní hra. Mamka Rena pořád vysává barák, tak dneska vysáváme my. Ona sedí na gauči,
 pije kafe a **nic neříká**.
 
 Běží celá v prohlížeči: žádný server, žádné přihlášení. Body se ukládají v telefonu.
