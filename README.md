@@ -35,26 +35,20 @@ Skoro všechno je v jednom souboru: [`src/config.ts`](src/config.ts).
 Po změně spusť `npm test`. Pohlídá, že hlášky nejsou dvakrát, že všechen prach jde vysát,
 že táta neprochází skříní a že se 95 % dá opravdu stihnout.
 
-**Pozor na jména:** repozitář je soukromý, ale nasazenou hru i se jmény uvidí každý, kdo má odkaz.
+**Pozor na jména:** repozitář i hra jsou veřejné. Přezdívky postačí.
 
-## Nasazení zdarma
+## Nasazení zdarma (GitHub Pages)
 
-### Jednorázově: Netlify Drop
+Hra běží na <https://sruby9.github.io/mamko-sed/>. Každý push do `main` spustí testy, build
+a nasazení (`.github/workflows/pages.yml`).
 
-1. `npm run build`
-2. Otevři <https://app.netlify.com/drop> a přetáhni tam složku `dist`.
-3. Přihlas se (zdarma), ať web nezmizí, a pošli odkaz do rodinného chatu.
+Jednorázové nastavení repozitáře:
 
-### S automatickou aktualizací: Cloudflare Pages
+1. **Settings → General → Danger Zone → Change visibility → Public** (Pages jsou zdarma jen pro veřejná repa)
+2. **Settings → Pages → Source: GitHub Actions**
+3. **Actions → Nasazení → Run workflow**
 
-Propoj repozitář na <https://pages.cloudflare.com> a nastav:
-
-- Production branch: `main`
-- Build command: `npm run build`
-- Output directory: `dist`
-
-Každý push se pak sám nasadí. Hra používá relativní cesty, takže funguje i v podsložce,
-například na GitHub Pages.
+Stránka má `noindex`, takže ji vyhledávače nemají ukazovat. Otevře ji ale každý, kdo má odkaz.
 
 ### Přidání na plochu
 
