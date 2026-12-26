@@ -4,6 +4,8 @@
  */
 
 export const TITLE = 'Vysávej s Renou';
+/** Rozcestník se všemi rodinnými hrami. */
+export const HUB_URL = 'https://sruby9.github.io/';
 
 // ───────────────────────── HRÁČI ─────────────────────────
 // `id` neměň, jsou pod ním uložené body. `name` a `color` klidně přepiš.
@@ -323,6 +325,7 @@ export const TEXT = {
   newBest: 'Osobní rekord!',
   again: 'Ještě jednou',
   home: 'Domů',
+  allGames: 'Všechny hry',
   share: 'Pochlubit se',
   copied: 'Zkopírováno. Vlož to do rodinného chatu.',
   leaderboard: 'Žebříček',

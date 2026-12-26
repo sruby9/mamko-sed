@@ -28,7 +28,7 @@ html, body {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
-button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 .btn {
   display: block;
@@ -99,6 +99,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
 .home header { text-align: center; }
 canvas.mom { width: 180px; height: 132px; display: block; margin: 0 auto; }
 .corner { position: absolute; top: 14px; right: 16px; }
+.corner.left { right: auto; left: 16px; color: var(--ink); }
 h1.small { font-size: 36px; }
 h2.gap { margin-top: 12px; }
 .players, .rooms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }

@@ -7,7 +7,7 @@ import '@fontsource/baloo-2/latin-ext-800.css';
 import './style.css';
 import { Sound } from './audio';
 import {
-  FAIL_VERDICTS, PLAYERS, pointsWord, REAL_PRAISE, ROOMS, SCORING, SHARE, TEXT, TITLE, VERDICTS, type Room,
+  FAIL_VERDICTS, HUB_URL, PLAYERS, pointsWord, REAL_PRAISE, ROOMS, SCORING, SHARE, TEXT, TITLE, VERDICTS, type Room,
 } from './config';
 import { avatarSvg, drawCouch, drawFurniture, drawMom, drawRoomBase, drawVacuum, drawWall, INK } from './draw';
 import { H, W } from './game';
@@ -120,6 +120,7 @@ function home() {
   const gold = store.golden(ids);
   app.innerHTML = `
     <main class="screen home">
+      <a class="icon-btn corner left" href="${HUB_URL}" aria-label="${TEXT.allGames}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       <button class="icon-btn corner" id="sound" aria-label="${store.data.muted ? TEXT.soundOn : TEXT.soundOff}">${soundIcon(store.data.muted)}</button>
       <header><canvas class="mom"></canvas><h1>${TITLE}</h1><p class="tagline">${TEXT.tagline}</p></header>
       <section class="panel">
